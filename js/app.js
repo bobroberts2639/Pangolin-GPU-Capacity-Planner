@@ -1,5 +1,5 @@
-/* Pangolin GPU Planner – application logic (sizing engine, UI, exports).
- * The Python port in python/pangolin_planner.py mirrors size()/costEst()/computeAll(). Keep them in step. */
+/* Pangolin GPU Planner – application logic (estimation engine, UI, exports).
+ * The Python port in python/pangolin_planner.py mirrors estimate()/costEst()/computeAll(). Keep them in step. */
 /* Data & assumptions live in js/data.js (shared with the Python engine). */
 const PD = window.PLANNER_DATA;
 const DATA_DATE = PD.dataDate, MODELS = PD.models, GPUS = PD.gpus;
@@ -32,7 +32,7 @@ $("model").innerHTML = MODELS.map(m=>`<option value="${m.id}">${m.name}${m.open?
 const vendors=[...new Set(GPUS.map(g=>g.vendor))];
 $("gpu").innerHTML = vendors.map(v=>`<optgroup label="${v}">`+GPUS.filter(g=>g.vendor===v).map(g=>`<option value="${g.id}">${g.name} – ${g.memRaw||g.mem} GB${g.prelim?" (preliminary)":""}</option>`).join("")+"</optgroup>").join("");
 const SEQ=[0,128,256,512,1024,2048,3072,4096,6144,8192];
-const USERS=[1,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000];
+const USERS=[1,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000];
 const UTIL=[50,60,70,75,80,85,90,95,100];
 const GPS=[1,2,4,8,16,32,64,72,128,256,512,1024];
 
@@ -101,10 +101,10 @@ function modelFrom(i){
   return m;
 }
 
-/* ---------------- sizing engine ---------------- */
+/* ---------------- estimation engine ---------------- */
 function nextPow2(n){ let p=1; while(p<n) p*=2; return p; }
 function tflopsFor(g,p){ return p==="FP32"? g.fp32 : p==="FP8"? g.fp8 : p==="FP4"? (g.fp4 || (g.fp8native? g.fp8 : g.fp16)) : g.fp16; }
-function size(m, g, inp0){
+function estimate(m, g, inp0){
   const maxPS = MAX_PER_SERVER[g.form]||8;
   const inp = {...inp0, gps: Math.max(1, Math.min(inp0.gps||1, maxPS))};
   const users = Math.ceil(inp.users*(inp.peak||1));
@@ -153,7 +153,7 @@ function size(m, g, inp0){
     const s=solve(rp); if(s.gpus < best.gpus) best=s;
   }
   res.rep=best.rep; res.replicas=best.R; res.baseGpus=best.gpus; res.limit=best.limit;
-  // performance at the sized (base) configuration
+  // performance at the estimated (base) configuration
   const b = users/res.replicas;
   const wRead = weightsGB*(1-Math.pow(1-frac,Math.max(1,b)));
   const bwTps = res.rep*g.bw*C.bwEff/(wRead + kvUserGB*b);
@@ -223,7 +223,7 @@ function costEst(res, inp){
 /* ---------------- full computation for one input set ---------------- */
 function computeAll(inp){
   const m = modelFrom(inp);
-  const all = GPUS.map(g=>{ const r=size(m,g,inp); r.cost=costEst(r,inp); return r; });
+  const all = GPUS.map(g=>{ const r=estimate(m,g,inp); r.cost=costEst(r,inp); return r; });
   const key = {
     servers:(a,b)=>(b.fitsServer-a.fitsServer)||(a.servers-b.servers)||(a.facKW-b.facKW)||(a.gpus-b.gpus),
     power:(a,b)=>(a.facKW-b.facKW)||(a.servers-b.servers),
@@ -259,18 +259,19 @@ function generate(){
   const redundLabel = $("redund").querySelector(`option[value="${inp.redund}"]`).textContent;
 
   const W=[];
-  if(!m.open) W.push(`<div class="badbox"><b>${m.name} is a closed, API-only model.</b> Its weights are not available to self-host, so this sizing is a what-if for a licensed on-premises deployment only. ${m.est?"The parameter figures are placeholder estimates, not vendor data.":""}</div>`);
+  if(!m.open) W.push(`<div class="badbox"><b>${m.name} is a closed, API-only model.</b> Its weights are not available to self-host, so this estimate is a what-if for a licensed on-premises deployment only. ${m.est?"The parameter figures are placeholder estimates, not vendor data.":""}</div>`);
   if(m.edited) W.push(`<div class="warnbox">Model figures have been edited from the built-in values (see Inputs &amp; model details).</div>`);
   if(sel.infeasible) W.push(`<div class="badbox"><b>${sel.g.name} cannot deliver ${inp.tps} tokens/s per user for this model</b> (max ≈${fmt(sel.perUserTps,1)} tok/s even with one model copy spread over ${sel.rep} GPUs). Choose a faster GPU, a lower speed target or a lower precision.</div>`);
   if(m.stateEst) W.push(`<div class="warnbox">${m.name}'s per-user recurrent state (${fmt(m.state)} MB) is an estimate and can dominate memory at high concurrency.</div>`);
   if(inp.prec==="FP32") W.push(`<div class="warnbox">FP32 doubles memory against FP16 and is almost never used in production inference.</div>`);
-  if(inp.prec==="FP8" && !sel.g.fp8native) W.push(`<div class="warnbox">${sel.g.name} (${sel.g.arch}) has no native FP8. The sizing assumes INT8 quantisation.</div>`);
+  if(inp.prec==="FP8" && !sel.g.fp8native) W.push(`<div class="warnbox">${sel.g.name} (${sel.g.arch}) has no native FP8. The estimate assumes INT8 quantisation.</div>`);
   if(inp.prec==="FP4") W.push(sel.g.fp4 ? `<div class="warnbox">FP4 assumes a quantised checkpoint (NVFP4/MXFP4) with FP8 KV cache. Validate accuracy for your use case, since 4-bit can reduce quality on some tasks.</div>`
                                      : `<div class="warnbox">${sel.g.name} has no native FP4. This assumes 4-bit weight-only quantisation (e.g. AWQ/GPTQ INT4), which saves memory but computes at ${sel.g.fp8native?"FP8":"FP16"} speed.</div>`);
   if(m.id==="kimi-k31" && inp.prec!=="FP4") W.push(`<div class="warnbox">Kimi K3.1-Pro ships natively as MXFP4 (~1.4 TB). FP4 precision on a Blackwell or MI355X GPU matches the official checkpoint.</div>`);
   if(!sel.infeasible && !sel.fitsServer) W.push(`<div class="warnbox">With ${sel.g.name}, one model copy needs <b>${sel.rep} GPUs</b>, more than the ${sel.gps} GPUs per server. The model must span servers over a high-speed fabric (InfiniBand / NVLink Switch). Consider more GPUs per server or a larger-memory GPU.</div>`);
   if(!sel.infeasible && sel.g.form==="PCIe" && sel.rep>1) W.push(`<div class="warnbox">${sel.g.name} is a PCIe card. Splitting one model copy across ${sel.rep} GPUs over PCIe is slower than modelled. Expect 10–30% lower throughput.</div>`);
   if(sel.gpsCapped) W.push(`<div class="warnbox">${sel.g.name} (${sel.g.form}) is limited to ${sel.gps} GPUs per server, so the ${inp.gps} entered was capped for this GPU. Other GPUs in the comparison are capped the same way (8 for PCIe/SXM/OAM servers, 72 for NVL72 racks).</div>`);
+  if(isFinite(sel.facKW) && sel.facKW>50000) W.push(`<div class="warnbox"><b>Very large deployment:</b> about ${fmt(sel.facKW/1000,0)} MW of facility power. That is beyond a typical single data hall or site, so plan it as several sites or campuses and check grid capacity early. At this scale the estimates are for rough strategic planning only.</div>`);
   if(inp.util===100) W.push(`<div class="warnbox">Memory utilisation is set to 100%. Serving engines usually reserve 5–10% headroom. Use 90% for a safer plan.</div>`);
   if(inp.redund==="none") W.push(`<div class="warnbox">No redundancy is included. A single server failure would reduce capacity. Consider N+1 for production.</div>`);
   if(sel.g.note) W.push(`<div class="warnbox">${sel.g.note}</div>`);
@@ -359,14 +360,14 @@ function generate(){
 
   <div class="two">
     <div class="card">
-      <h2>Sizing breakdown: ${sel.g.name}</h2>
+      <h2>Estimate breakdown: ${sel.g.name}</h2>
       <p class="sub">How the GPU count was worked out</p>
       <table>
         <tr><td>Model weights @ ${precLabel}</td><td class="num">${gbtb(sel.weightsGB)}</td></tr>
         <tr><td>KV cache per token${inp.prec==="FP4"?" (FP8 KV)":""}</td><td class="num">${fmt(sel.kvTokB/1024,1)} KiB</td></tr>
         ${sel.stateGB>0?`<tr><td>Fixed recurrent state per user</td><td class="num">${fmt(sel.stateGB*1000,0)} MB</td></tr>`:""}
         <tr><td>KV cache + state per user (${fmt(sel.ctx)} tokens)</td><td class="num">${fmt(sel.kvUserGB*1000,1)} MB</td></tr>
-        <tr><td>Users sized for${inp.peak>1?` (${inp.peak}× peak)`:""}</td><td class="num">${fmt(users)}</td></tr>
+        <tr><td>Users planned for${inp.peak>1?` (${inp.peak}× peak)`:""}</td><td class="num">${fmt(users)}</td></tr>
         <tr><td>KV cache, all users</td><td class="num">${gbtb(sel.kvTotalGB)}</td></tr>
         <tr><td>Usable memory per GPU (${inp.util}% of ${sel.g.mem} GB)</td><td class="num">${fmt(sel.usable,1)} GB</td></tr>
         <tr><td>GPUs per model copy (tensor parallel)</td><td class="num">${fmt(sel.rep)}</td></tr>
@@ -462,7 +463,7 @@ function methodHtml(){
     <ul class="notes">
       <li><b>Weights</b> = total parameters × bytes per parameter (FP32 4 B, FP16/BF16 2 B, FP8/INT8 1 B, FP4 0.5 B). Mixture-of-Experts (MoE) models hold <i>all</i> experts in GPU memory.</li>
       <li><b>KV cache</b> = per-token KV × (input + output tokens) × users, plus any fixed per-user recurrent state (linear-attention models). FP4 runs assume an FP8 KV cache. A ${C.overhead*100}% runtime overhead is added.</li>
-      <li><b>Peak load factor</b> multiplies concurrent users before sizing. <b>Redundancy</b> adds spare GPUs (N+1 = one extra server's worth, rounded to whole model copies).</li>
+      <li><b>Peak load factor</b> multiplies concurrent users before estimating. <b>Redundancy</b> adds spare GPUs (N+1 = one extra server's worth, rounded to whole model copies).</li>
       <li><b>GPUs per copy</b> is the smallest power-of-two tensor-parallel group that holds the weights (widened if needed to reach the speed target). Larger groups are also tried, and the cheapest total is kept.</li>
       <li><b>Token speed</b>: decoding is bandwidth-bound at ${C.bwEff*100}% effective HBM bandwidth. Compute is capped at ${C.mfuDecode*100}% of dense TFLOPS (decode) and ${C.mfuPrefill*100}% (prefill). GPUs without native FP4 compute 4-bit weights at FP8 (or FP16) rate.</li>
       <li><b>Compute</b> figures are dense (non-sparse) tensor TFLOPS. FP32 = TF32 (AMD MI355X: FP32 matrix).</li>
@@ -610,9 +611,9 @@ function compareRows(R){
 function exportCsv(){ if(!LAST) return; download(`pangolin-gpu-planner-${LAST.m.name.replace(/[^\w.-]+/g,"_")}.csv`, new Blob([toCsv(compareRows(LAST))],{type:"text/csv"})); }
 function summaryRows(R){
   const {m,inp,sel,best}=R, c=sel.cost, b=brand();
-  return [["Pangolin GPU Planner – AI Inference Capacity & Cost Sizing"],["Company",b.company],["Project",b.project],["Prepared by",b.author],["Generated",R.when.toLocaleString()],["Data last reviewed",DATA_DATE],[],
+  return [["Pangolin GPU Planner – AI Inference Capacity & Cost Estimator"],["Company",b.company],["Project",b.project],["Prepared by",b.author],["Generated",R.when.toLocaleString()],["Data last reviewed",DATA_DATE],[],
     ["INPUTS"],["Model",m.name],["Total / active parameters (B)",m.total+" / "+m.active],["Open weights",m.open?"yes":"no (API only)"],["Precision",PREC_LABEL[inp.prec]],
-    ["Input / output tokens",inp.isl+" / "+inp.osl],["Concurrent users",inp.users],["Peak factor",inp.peak],["Users sized",sel.users],["Speed target tok/s",inp.tps||"none"],
+    ["Input / output tokens",inp.isl+" / "+inp.osl],["Concurrent users",inp.users],["Peak factor",inp.peak],["Users planned for",sel.users],["Speed target tok/s",inp.tps||"none"],
     ["GPU",sel.g.name],["Memory utilisation %",inp.util],["GPUs per server",inp.gps],["Redundancy",inp.redund],[],
     ["RESULT – SELECTED GPU"],["Total GPUs",sel.infeasible?"not feasible":sel.gpus],["  of which spare",sel.spareGpus],["Servers",sel.servers],["GPUs per model copy",sel.rep],["Model copies",sel.replicas],
     ["Weights GB",+sel.weightsGB.toFixed(1)],["KV cache + state per user MB",+(sel.kvUserGB*1000).toFixed(1)],["Total GPU memory GB",sel.totalGpuMemRaw],["Memory required GB",+(sel.memUsedGB||0).toFixed(0)],
@@ -634,7 +635,7 @@ function exportXlsx(which){
   }
   sheets.push({name:"Notes", rows:[["Caveat emptor"],["All cost figures are rough indicative ranges for early budgeting only. They are not quotes and may be wrong by ±30–50% or more."],
     ["Excluded: facility build-out, cooling plant, software licences, staffing, taxes, financing."],["Data last reviewed: "+DATA_DATE],
-    ["Sizing method: weights + KV cache + state, tensor-parallel copies, bandwidth/compute speed checks, redundancy. See the HTML report for details."]], widths:[120]});
+    ["Estimation method: weights + KV cache + state, tensor-parallel copies, bandwidth/compute speed checks, redundancy. See the HTML report for details."]], widths:[120]});
   const b=brand(); const fname=`pangolin-gpu-planner-${which==="single"?LAST.m.name:LAST_MULTI.type}${b.project?"-"+b.project:""}`.replace(/[^\w.-]+/g,"_")+".xlsx";
   download(fname, makeXlsx(sheets));
 }

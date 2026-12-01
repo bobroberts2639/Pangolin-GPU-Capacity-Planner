@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pangolin GPU Planner – AI Inference Capacity &amp; Cost Sizing</title>
-<meta name="description" content="Size dedicated GPU capacity, servers, host RAM, power and rough cost for LLM inference workloads. Runs entirely in the browser.">
+<title>Pangolin GPU Planner – AI Inference Capacity &amp; Cost Estimator</title>
+<meta name="description" content="Estimate dedicated GPU capacity, servers, host RAM, power and rough cost for LLM inference workloads. Runs entirely in the browser.">
 <meta name="theme-color" content="#0f1419">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
   <img src="icons/favicon.svg" alt="" width="40" height="40" style="border-radius:9px">
   <div>
     <h1>Pangolin GPU Planner <span style="font-weight:400;color:var(--muted);font-size:15px">– AI Inference Capacity &amp; Cost Sizing</span></h1>
-    <p>Size dedicated GPU capacity for LLM inference: compare GPUs, save scenarios, build multi-workload plans and export reports.</p>
+    <p>Estimate dedicated GPU capacity for LLM inference: compare GPUs, save scenarios, build multi-workload plans and export reports.</p>
   </div>
   <span style="flex:1"></span>
   <button class="ghost sm noprint" id="btnInstall" style="display:none" title="Install as an app (PWA)">Install app</button>
@@ -83,12 +83,12 @@
       <div>
         <label for="users">Concurrent users (batch size)</label>
         <select id="users"></select>
-        <div class="hint">Range 1–100,000 · default 100</div>
+        <div class="hint">Range 1–10,000,000 · default 100</div>
       </div>
       <div>
         <label for="tps">Target output speed per user <span class="muted">(optional)</span></label>
         <select id="tps">
-          <option value="0">Memory-only sizing (no speed target)</option>
+          <option value="0">Memory-only estimate (no speed target)</option>
           <option value="10">10 tokens/s (batch / background)</option>
           <option value="20" selected>20 tokens/s (comfortable reading speed)</option>
           <option value="30">30 tokens/s (responsive chat)</option>
@@ -100,7 +100,7 @@
       <div>
         <label for="peak">Peak load factor <span class="muted">(optional)</span></label>
         <select id="peak">
-          <option value="1">1.0× – size for the users entered</option>
+          <option value="1">1.0× – plan for the users entered</option>
           <option value="1.25">1.25× – moderate peaks</option>
           <option value="1.5">1.5× – busy-hour peaks</option>
           <option value="2">2.0× – spiky / launch traffic</option>
@@ -135,7 +135,7 @@
           <option value="p20">+20% spare capacity</option>
           <option value="2n">2N – fully duplicated (active/active)</option>
         </select>
-        <div class="hint">Spare GPUs are added on top of the sized capacity.</div>
+        <div class="hint">Spare GPUs are added on top of the estimated capacity.</div>
       </div>
       <div>
         <label for="rankBy">Rank GPU options by</label>
@@ -200,7 +200,7 @@
 </main>
 
 <div id="toast"></div>
-<footer><b>Pangolin GPU Planner</b> v2.0.0 · <a href="https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner" style="color:var(--accent2)">Source on GitHub</a> · These are planning estimates. Check them against vendor benchmarks, quotes and a pilot deployment before you buy hardware. Data last reviewed: November 2026.</footer>
+<footer><b>Pangolin GPU Planner</b> v2.1.0 · <a href="https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner" style="color:var(--accent2)">Source on GitHub</a> · These are planning estimates. Check them against vendor benchmarks, quotes and a pilot deployment before you buy hardware. Data last reviewed: November 2026.</footer>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>

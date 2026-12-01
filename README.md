@@ -1,6 +1,6 @@
 # Pangolin GPU Planner
 
-**AI Inference Capacity & Cost Sizing**: work out how many dedicated GPUs, servers, host RAM and power an LLM inference workload needs. It compares 22 GPU types and gives a rough cost estimate.
+**AI Inference Capacity & Cost Estimator**: work out how many dedicated GPUs, servers, host RAM and power an LLM inference workload needs. It compares 22 GPU types and gives a rough cost estimate.
 
 [![Live app](https://img.shields.io/badge/launch-web%20app-76b900)](https://bobroberts2639.github.io/Pangolin-GPU-Capacity-Planner/)
 [![Tests](https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner/actions/workflows/tests.yml/badge.svg)](https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner/actions/workflows/tests.yml)
@@ -23,7 +23,7 @@
 - [Install as an app (PWA)](#install-as-an-app-pwa)
 - [Using the planner](#using-the-planner)
 - [Python engine & Jupyter notebook](#python-engine--jupyter-notebook)
-- [How the sizing works](#how-the-sizing-works)
+- [How the estimates work](#how-the-estimates-work)
 - [Data model & updating data](#data-model--updating-data)
 - [Cost estimates: caveat emptor](#cost-estimates-caveat-emptor)
 - [Project structure](#project-structure)
@@ -36,7 +36,7 @@
 
 Pick a **model**, **precision** and **workload** (input/output tokens, concurrent users, speed target). The planner then:
 
-- sizes the deployment on **every GPU** and recommends the best one (ranked by fewest servers, lowest power, lowest rough cost or fewest GPUs)
+- estimates the deployment on **every GPU** and recommends the best one (ranked by fewest servers, lowest power, lowest rough cost or fewest GPUs)
 - reports **dedicated GPUs, servers, total GPU memory, TFLOPS (FP16/FP8/FP4/TF32), host (CPU) RAM, CPU cores, power** and a **rough cost range**
 - handles **peak load** (1–3×) and **redundancy** (N+1, N+2, +10/20%, 2N)
 - **saves scenarios**, **compares** them side by side and builds **multi-workload deployment plans**, including the best single GPU type for the whole plan
@@ -75,10 +75,10 @@ Updates install automatically the next time the app is opened online. Saved scen
 ## Using the planner
 
 1. **Model & precision.** Choose a model (closed models are flagged and use placeholder sizes) and a precision: FP16/BF16, FP8/INT8, FP4 or FP32. The *Application / purpose* preset fills in typical sequence lengths. You can edit model figures to describe a fine-tune or variant.
-2. **Workload.** Set input/output tokens (0–8192), concurrent users (1–100,000), target tokens/s per user and a peak load factor.
+2. **Workload.** Set input/output tokens (0–8192), concurrent users (1–10,000,000), target tokens/s per user and a peak load factor.
 3. **Infrastructure.** Choose the GPU, max memory utilisation, GPUs per server, redundancy and how to rank the options.
 4. **Cost assumptions** *(optional, rough)*. Set the electricity price, ownership period, utilisation, maintenance rate and the selected GPU's price range.
-5. **Generate report.** It shows the recommendation, KPIs, warnings, sizing breakdown, hardware spec (bill of materials), rough cost, a comparison of all GPUs, and the method.
+5. **Generate report.** It shows the recommendation, KPIs, warnings, estimate breakdown, hardware spec (bill of materials), rough cost, a comparison of all GPUs, and the method.
 6. **Save as scenario.** Save one scenario per workload. Then use **Compare selected** or **Build plan from selected**.
 7. **Export.** Excel, CSV, Print / Save PDF, or Copy summary.
 
@@ -100,15 +100,15 @@ pp.plan(pp.load_scenarios("pangolin-gpu-planner-scenarios.json"))   # from the w
 
 Command line: `python python/pangolin_planner.py llama31-8b h100 500`
 
-The notebook [`notebooks/pangolin_gpu_planner.ipynb`](notebooks/pangolin_gpu_planner.ipynb) walks through the data tables, single sizing, GPU comparison charts, user-count and precision sweeps, a multi-workload plan, cost sensitivity and Excel export.
+The notebook [`notebooks/pangolin_gpu_planner.ipynb`](notebooks/pangolin_gpu_planner.ipynb) walks through the data tables, a single estimate, GPU comparison charts, user-count and precision sweeps, a multi-workload plan, cost sensitivity and Excel export.
 
-## How the sizing works
+## How the estimates work
 
 | Step | Rule |
 |---|---|
 | Weights | total parameters × bytes/param (FP32 4, FP16 2, FP8 1, FP4 0.5). MoE models keep **all** experts in memory. |
 | KV cache | KV/token × (input + output tokens) × users, plus any fixed per-user state for linear-attention models (Kimi K3.x, Qwen 3.8). FP4 runs use an FP8 KV cache. +10% runtime overhead. |
-| Copy size | Smallest power-of-two tensor-parallel group that holds the weights, widened if needed to reach the speed target. Larger groups are also tried and the cheapest total is kept. |
+| GPUs per copy | Smallest power-of-two tensor-parallel group that holds the weights, widened if needed to reach the speed target. Larger groups are also tried and the cheapest total is kept. |
 | Replicas | Add copies until memory, per-user speed (bandwidth-bound decode at 70% of HBM bandwidth) and compute (40% of dense TFLOPS) are all satisfied. |
 | Peak / redundancy | Users × peak factor; then spare GPUs (N+1 = one server's worth, rounded to whole copies). |
 | GPUs per server | Capped at 8 for PCIe/SXM/OAM servers and 72 for NVL72 racks. |
@@ -141,7 +141,7 @@ To add a GPU or model, add one line to the array, bump `dataDate`, run `pytest`,
 ├── index.html               Web app (open directly or serve)
 ├── css/styles.css           Styles (screen + print)
 ├── js/data.js               ★ Models, GPUs, assumptions (shared with Python)
-├── js/app.js                Sizing engine, UI, scenarios, plans, exports
+├── js/app.js                Estimation engine, UI, scenarios, plans, exports
 ├── manifest.webmanifest     PWA manifest
 ├── sw.js                    Service worker (offline cache)
 ├── icons/                   App icons (SVG, PNG, maskable)
@@ -185,7 +185,7 @@ If you change the engine in `js/app.js`, make the same change in `python/pangoli
 
 ## Limitations
 
-- Sizes **inference** only, not training or fine-tuning.
+- Estimates **inference** only, not training or fine-tuning.
 - Closed-model sizes (GPT, Gemini, Claude, Grok, Muse Wonder/Ember) are **placeholders**. Those models are API-only and can't normally be self-hosted.
 - Throughput is an analytical estimate. Real numbers depend on the serving engine (vLLM, SGLang, TensorRT-LLM), kernels, batching policy and network fabric.
 - Rubin figures are preliminary, and the B300 FP4 figure varies by source (13.5–15 PFLOPS dense).

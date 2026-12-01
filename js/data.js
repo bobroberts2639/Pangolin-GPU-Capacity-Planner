@@ -4,7 +4,7 @@
  * Fields: see README.md#data-model. Prices are rough indicative USD ranges – see the cost caveat.
  */
 window.PLANNER_DATA = {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "dataDate": "November 2026",
   "constants": {
     "overhead": 0.1,
@@ -94,7 +94,7 @@ window.PLANNER_DATA = {
     { "id": "kimi-k31", "name": "Kimi K3.1-Pro", "total": 2780, "active": 104, "kv": 27, "state": 434, "stateEst": true, "open": true, "note": "MoE, 2.78T total / 104B active. 93 layers: 69 KDA linear-attention + 24 gated MLA. The KV cache is small (MLA layers only), but each user also holds a fixed recurrent state in the KDA layers. That state is estimated at ~434 MB (FP32, assumes 96 heads × 128²). Ships natively as MXFP4 weights (~1.4 TB)." },
     { "id": "qwen38-27b", "name": "Qwen 3.8-27B", "total": 27, "active": 27, "kv": 64, "state": 75, "open": true, "note": "Dense 27B, 64 layers: 48 Gated DeltaNet (fixed state) + 16 full-attention layers (4 KV heads × 256 dim), so KV = 64 KiB/token. The DeltaNet state is ≈75 MB per user (BF16)." },
     { "id": "qwen4-max", "name": "Qwen 4-Max", "total": 2728, "active": 71, "kv": 60, "open": false, "kvEst": true, "note": "MoE, 2.4T backbone + 328B N-gram embeddings, 71B active (published by Qwen). API only, no open weights. KV size estimated." },
-    { "id": "glm53", "name": "GLM-5.3", "total": 754, "active": 40, "kv": 88, "open": true, "note": "Sized on the published GLM-5/5.1 architecture (754B total / 40B active, MLA-style compressed KV). GLM-5.3 is assumed to be the same." },
+    { "id": "glm53", "name": "GLM-5.3", "total": 754, "active": 40, "kv": 88, "open": true, "note": "Estimated from the published GLM-5/5.1 architecture (754B total / 40B active, MLA-style compressed KV). GLM-5.3 is assumed to be the same." },
     { "id": "deepseek-v41", "name": "DeepSeek V4.1 (Flash)", "total": 748, "active": 16, "kv": 3.125, "open": true, "note": "MoE, 552B backbone + 196B Engram memory, 16B active at decode. Very small KV cache (≈3 KiB/token). The Engram tables can be offloaded to host RAM." },
     { "id": "grok47", "name": "Grok 4.7", "total": 2000, "active": 100, "kv": 120, "open": false, "est": true, "note": "xAI proprietary model, API only." },
     { "id": "muse-ember", "name": "Muse – Ember", "total": 200, "active": 15, "kv": 60, "open": false, "est": true, "note": "Meta proprietary model (Meta Model API)." },

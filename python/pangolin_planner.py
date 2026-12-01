@@ -1,14 +1,14 @@
 """
-Pangolin GPU Planner – Python sizing engine
-===========================================
+Pangolin GPU Planner – Python estimation engine
+===============================================
 
-A faithful Python port of the web app's sizing engine (``js/app.js``: ``size()``,
+A faithful Python port of the web app's estimation engine (``js/app.js``: ``estimate()``,
 ``costEst()`` and ``computeAll()``). It reads the **same** data file as the web app
 (``js/data.js``), so both always use identical models, GPUs and assumptions.
 
 Inputs use the same dictionary format as the web app's scenarios, so a
 ``pangolin-gpu-planner-scenarios.json`` file exported from the browser can be
-loaded with :func:`load_scenarios` and sized here.
+loaded with :func:`load_scenarios` and estimated here.
 
 Quick start::
 
@@ -28,7 +28,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Iterable
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 INF = float("inf")
 COST_CAVEAT = (
@@ -148,8 +148,8 @@ def _infeasible(res: dict, why: str) -> dict:
     return res
 
 
-def size(m: dict, g: dict, inp0: dict, data: dict = None) -> dict:
-    """Size one model/workload on one GPU type. Mirrors ``size()`` in js/app.js."""
+def estimate(m: dict, g: dict, inp0: dict, data: dict = None) -> dict:
+    """Estimate one model/workload on one GPU type. Mirrors ``estimate()`` in js/app.js."""
     data = data or DATA
     C = data["constants"]
     max_ps = data["maxGpusPerServer"].get(g["form"], 8)
@@ -310,12 +310,12 @@ def cost_estimate(res: dict, inp: dict, data: dict = None) -> dict | None:
 
 
 def compute_all(inp: dict, data: dict = None) -> dict:
-    """Size the workload on every GPU, rank them and pick the recommendation (``computeAll()``)."""
+    """Estimate the workload on every GPU, rank them and pick the recommendation (``computeAll()``)."""
     data = data or DATA
     m = model_from(inp, data)
     rows = []
     for g in data["gpus"]:
-        r = size(m, g, inp, data)
+        r = estimate(m, g, inp, data)
         r["cost"] = cost_estimate(r, inp, data)
         rows.append(r)
     rank_by = inp.get("rankBy") or "servers"
@@ -332,7 +332,7 @@ def compute_all(inp: dict, data: dict = None) -> dict:
 
 
 def sweep(inp: dict, param: str, values: Iterable, gpus: Iterable[str] | None = None, data: dict = None):
-    """Vary one input (e.g. ``users``) and size each GPU. Returns a pandas DataFrame."""
+    """Vary one input (e.g. ``users``) and estimate each GPU. Returns a pandas DataFrame."""
     import pandas as pd
     data = data or DATA
     out = []
@@ -342,7 +342,7 @@ def sweep(inp: dict, param: str, values: Iterable, gpus: Iterable[str] | None = 
         i[param] = v
         m = model_from(i, data)
         for gid in gids:
-            r = size(m, _gpu(gid, data), i, data)
+            r = estimate(m, _gpu(gid, data), i, data)
             out.append({param: v, "gpu": r["gpu"]["name"], "gpus": None if r["infeasible"] else r["gpus"],
                         "servers": None if r["infeasible"] else r["servers"],
                         "facility_kW": None if r["infeasible"] else r["facKW"], "limited_by": r["limit"]})
@@ -350,7 +350,7 @@ def sweep(inp: dict, param: str, values: Iterable, gpus: Iterable[str] | None = 
 
 
 def plan(scenarios: list[dict], data: dict = None) -> dict:
-    """Multi-workload plan: each scenario ({'name', 'inp'}) sized on its own selected GPU, plus totals."""
+    """Multi-workload plan: each scenario ({'name', 'inp'}) estimated on its own selected GPU, plus totals."""
     import pandas as pd
     data = data or DATA
     res = [(s["name"], compute_all(s["inp"], data)) for s in scenarios]

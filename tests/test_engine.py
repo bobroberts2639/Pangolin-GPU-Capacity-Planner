@@ -1,4 +1,4 @@
-"""Regression tests for the Python sizing engine.
+"""Regression tests for the Python estimation engine.
 
 Reference values were produced by the web app (js/app.js) and the Python port, which were
 verified to give identical results on 60 random scenarios across all 22 GPUs. If you change
@@ -86,3 +86,10 @@ def test_scenario_roundtrip(tmp_path):
     sc = pp.load_scenarios(f)
     P = pp.plan(sc)
     assert len(P["workloads"]) == 1
+
+
+def test_ten_million_users_scales():
+    small = pp.compute_all(pp.default_inputs(model="llama31-8b", prec="FP8", gpu="b300", gps=8, tps=30, users=1_000_000))["sel"]
+    big = pp.compute_all(pp.default_inputs(model="llama31-8b", prec="FP8", gpu="b300", gps=8, tps=30, users=10_000_000))["sel"]
+    assert not big["infeasible"]
+    assert 9 * small["gpus"] <= big["gpus"] <= 11 * small["gpus"]   # roughly linear

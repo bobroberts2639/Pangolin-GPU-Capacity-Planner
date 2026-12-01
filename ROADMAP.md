@@ -12,12 +12,12 @@ Current release: **v2.0.0** (2026-11-22), live at https://bobroberts2639.github.
 ### 2. Facility planning
 - Racks needed, kW per rack, rack power density checks (air vs. liquid cooling thresholds).
 - Cooling type per GPU (air / direct liquid cooling); NVL72 rack-scale handling (~120–140 kW per rack).
-- Network fabric sizing: scale-up (NVLink / Infinity Fabric) and scale-out (InfiniBand / Ethernet, NICs, switch counts).
+- Network fabric estimates: scale-up (NVLink / Infinity Fabric) and scale-out (InfiniBand / Ethernet, NICs, switch counts).
 - Floor space and power/cooling summary for the facility team.
 
 ### 3. Latency targets
 - Inputs for maximum time to first token (TTFT) and per-token latency, alongside throughput.
-- Size for whichever is stricter. Flag when a target cannot be met on a GPU.
+- Plan for whichever is stricter. Flag when a target cannot be met on a GPU.
 
 ### 4. Data management
 - Keep model/GPU data in a maintainable source (the user's spreadsheet or CSV/JSON with a `source` and `last_checked` column for every figure).
@@ -34,6 +34,6 @@ Current release: **v2.0.0** (2026-11-22), live at https://bobroberts2639.github.
 - **Data-centre-friendly schematics**: power and network one-line diagrams and row/pod layouts, exportable (SVG/PDF) for facility and engineering teams.
 
 ## Ideas parking lot
-- Training / fine-tuning sizing (currently inference only).
+- Training / fine-tuning estimates (currently inference only).
 - Prefix caching, speculative decoding, disaggregated prefill/decode in the model.
 - Cloud rental vs. own-hardware comparison (with the same caveat emptor rules as costs).

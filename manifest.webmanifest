@@ -1,7 +1,7 @@
 {
-  "name": "Pangolin GPU Planner – AI Inference Capacity & Cost Sizing",
+  "name": "Pangolin GPU Planner – AI Inference Capacity & Cost Estimator",
   "short_name": "GPU Planner",
-  "description": "Size dedicated GPU capacity, servers, host RAM, power and rough cost for LLM inference workloads.",
+  "description": "Estimate dedicated GPU capacity, servers, host RAM, power and rough cost for LLM inference workloads.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
