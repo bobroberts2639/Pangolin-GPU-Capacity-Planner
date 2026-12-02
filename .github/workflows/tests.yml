@@ -21,7 +21,6 @@ jobs:
         run: python scripts/data_tool.py validate
       - name: Engine regression tests + JS/Python parity
         run: pytest -q tests
-        run: pytest -q tests
       - name: Notebook runs end to end
         run: jupyter nbconvert --to notebook --execute notebooks/pangolin_gpu_planner.ipynb --output /tmp/executed.ipynb
   web:
