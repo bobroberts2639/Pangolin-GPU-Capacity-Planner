@@ -2,9 +2,29 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](https://semver.org/).
 
+## [3.0.0] – 2026-12-01
+### Added
+- **Benchmark calibration:** throughput is calibrated per GPU against 8 published MLPerf Inference results (measured ÷ modelled, clamped 0.35–1.5; same-family reference or median for GPUs without results). Reports show the data, ratios and sources. "Theoretical" option to switch it off.
+- **Latency targets:** time-to-first-token target (200 ms – 5 s). The planner adds capacity until it is met under load, or marks the GPU as unable to meet it. The speed target now also shows ms per token.
+- **Facility planning:** racks (rack units and power limit by cooling type: air 25, rear-door 50, liquid 140 kW), kW per rack, weight, rows, floor area, cooling warnings. Server size, power and weight come from a new per-GPU chassis catalogue.
+- **Network:** rail-optimised leaf/spine GPU fabric (auto when a model copy spans servers; 2- or 3-tier), front-end and management networks, cables and optics.
+- **Infrastructure details** section (collapsed by default): rack height, cooling, power limit, racks per row, fabric on/off/auto, oversubscription, link speed, InfiniBand/Ethernet, and component tick boxes.
+- **Drawings:** rack elevation and network diagram in every report, with "planning drawing – not for construction" title blocks, SVG download and print/PDF. (The network diagram, planned for v3.1, ships in v3.0.)
+- **Parts list** in the report, Excel (new *Infrastructure* sheet) and Python (`parts_table`). New *Calibration* Excel sheet.
+- **Custom models & GPUs** editor (per browser, JSON export/import, included in scenario exports), tagged "user-supplied" throughout.
+- **Glossary:** 41 plain-English explanations behind ⓘ icons, with an *Explain terms* switch; `docs/GLOSSARY.md` generated from the same file.
+- **Data management:** `src` and `checked` on every model and GPU; `scripts/data_tool.py` (validate, stale, CSV export/import, format, glossary-md); validation in CI; monthly `data-check.yml` workflow. Data updates arrive as reviewed pull requests.
+- **4 models:** Llama-2-70B (MLPerf reference), Llama-3.1-70B, Llama-3.1-405B, DeepSeek-R1.
+- **JS/Python parity test** (60 random scenarios × all GPUs, incl. racks and parts).
+- Racks in the GPU comparison, scenario comparison, plans and copied summary.
+### Changed
+- **Results change from v2.** Power now uses typical server systems (e.g. DGX H100 10.2 kW) plus network equipment instead of GPU TDP + 30%; prompt processing (prefill) now counts towards the compute load; calibration is on by default. Expect different GPU counts for compute-heavy workloads and different power figures. Reference test values were updated.
+- Engine moved from `js/app.js` to `js/engine.js` (no UI; usable from Node). `constants.hostOverhead` removed.
+- Header subtitle now reads "AI Inference Capacity & Cost Estimator" (one old wording was missed in 2.1.0).
+
 ## [2.1.0] – 2026-12-01
 ### Changed
-- **Renamed:** Pangolin GPU Planner – AI Inference Capacity & Cost **Estimator**. The words "sizing"/"sizer" were replaced with estimate/estimator/estimation throughout the app, docs, notebook and code.
+- **Renamed:** Pangolin GPU Planner – AI Inference Capacity & Cost **Estimator**. Wording throughout the app, docs, notebook and code now uses estimate/estimator/estimation.
 - **API (breaking):** engine function `size()` renamed to `estimate()` in `js/app.js` and `python/pangolin_planner.py`.
 - **Concurrent users:** range extended from 100,000 to **10,000,000** (new options: 250K, 500K, 1M, 2.5M, 5M, 10M).
 ### Added
