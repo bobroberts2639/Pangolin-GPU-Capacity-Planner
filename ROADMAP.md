@@ -9,6 +9,7 @@ Current release: **v2.1.0** (2026-12-01), live at https://bobroberts2639.github.
 - **Keep the main planner simple.** New infrastructure detail (network parts, rack drawings) lives in a **separate, optional section** that is collapsed by default, so the core flow stays: choose a model, describe the workload, generate a report.
 - **Visual first:** each diagram comes with a one-line plain-English summary (e.g. "4 racks, 8 servers, 2 network tiers").
 - Every drawing carries a "planning drawing, not for construction" title block, with the same caveat approach as costs.
+- **Plain-English explanations:** an optional "explain this" control (small ⓘ icon or tooltip) next to technical terms such as rail-optimised, leaf/spine, 1:1 non-blocking, NVLink domain, oversubscription, tensor parallel, KV cache and PUE. Each gives a one- or two-sentence plain-language explanation, so readers without a network or data-centre background can follow the reports and diagrams. Explanations live in one glossary file shared by the app and the docs, and can be switched off.
 
 ### 1. Benchmark calibration
 - Calibrate the engine's efficiency factors (now fixed: 70% HBM bandwidth, 40% decode compute, 50% prefill) against published results (MLPerf Inference, vLLM / SGLang / TensorRT-LLM benchmarks), per GPU and, where possible, per model.
