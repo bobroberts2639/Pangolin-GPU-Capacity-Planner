@@ -18,10 +18,11 @@
 <header>
   <img src="icons/favicon.svg" alt="" width="40" height="40" style="border-radius:9px">
   <div>
-    <h1>Pangolin GPU Planner <span style="font-weight:400;color:var(--muted);font-size:15px">– AI Inference Capacity &amp; Cost Sizing</span></h1>
+    <h1>Pangolin GPU Planner <span style="font-weight:400;color:var(--muted);font-size:15px">– AI Inference Capacity &amp; Cost Estimator</span></h1>
     <p>Estimate dedicated GPU capacity for LLM inference: compare GPUs, save scenarios, build multi-workload plans and export reports.</p>
   </div>
   <span style="flex:1"></span>
+  <label class="toggle noprint" title="Show plain-English explanations of technical terms"><input type="checkbox" id="explainToggle" checked> Explain terms <span class="gl-demo">ⓘ</span></label>
   <button class="ghost sm noprint" id="btnInstall" style="display:none" title="Install as an app (PWA)">Install app</button>
 </header>
 
@@ -38,7 +39,7 @@
         <div class="hint" id="modelHint"></div>
       </div>
       <div>
-        <label for="precision">Target precision</label>
+        <label data-gl="precision" for="precision">Target precision</label>
         <select id="precision">
           <option value="FP16">FP16 / BFLOAT16</option>
           <option value="FP8">FP8 / INT8</option>
@@ -64,14 +65,14 @@
       <div class="override" id="overrideBox">
         <div style="grid-column:1/-1;font-size:13px" class="muted" id="ovMsg"></div>
         <div><label for="ovTotal">Total parameters (B)</label><input type="number" id="ovTotal" min="0.1" step="0.1"></div>
-        <div><label for="ovActive">Active parameters / token (B)</label><input type="number" id="ovActive" min="0.1" step="0.1"></div>
-        <div><label for="ovKv">KV cache per token @FP16 (KiB)</label><input type="number" id="ovKv" min="0" step="1"></div>
-        <div><label for="ovState">Fixed state per user (MB)</label><input type="number" id="ovState" min="0" step="1"></div>
+        <div><label data-gl="active-params" for="ovActive">Active parameters / token (B)</label><input type="number" id="ovActive" min="0.1" step="0.1"></div>
+        <div><label data-gl="kv-cache" for="ovKv">KV cache per token @FP16 (KiB)</label><input type="number" id="ovKv" min="0" step="1"></div>
+        <div><label data-gl="recurrent-state" for="ovState">Fixed state per user (MB)</label><input type="number" id="ovState" min="0" step="1"></div>
       </div>
 
       <div class="section-label">Workload</div>
       <div>
-        <label for="isl">Input sequence length (tokens)</label>
+        <label data-gl="tokens" for="isl">Input sequence length (tokens)</label>
         <select id="isl"></select>
         <div class="hint">Range 0–8192 · default 1024</div>
       </div>
@@ -81,24 +82,36 @@
         <div class="hint">Range 0–8192 · default 1024</div>
       </div>
       <div>
-        <label for="users">Concurrent users (batch size)</label>
+        <label data-gl="concurrent-users" for="users">Concurrent users (batch size)</label>
         <select id="users"></select>
         <div class="hint">Range 1–10,000,000 · default 100</div>
       </div>
       <div>
-        <label for="tps">Target output speed per user <span class="muted">(optional)</span></label>
+        <label for="tps" data-gl="tokens-per-second">Target output speed per user <span class="muted">(optional)</span></label>
         <select id="tps">
           <option value="0">Memory-only estimate (no speed target)</option>
-          <option value="10">10 tokens/s (batch / background)</option>
-          <option value="20" selected>20 tokens/s (comfortable reading speed)</option>
-          <option value="30">30 tokens/s (responsive chat)</option>
-          <option value="50">50 tokens/s (fast / interactive coding)</option>
-          <option value="100">100 tokens/s (premium low-latency)</option>
+          <option value="10">10 tokens/s · 100 ms per token (batch / background)</option>
+          <option value="20" selected>20 tokens/s · 50 ms per token (reading speed)</option>
+          <option value="30">30 tokens/s · 33 ms per token (responsive chat)</option>
+          <option value="50">50 tokens/s · 20 ms per token (interactive coding)</option>
+          <option value="100">100 tokens/s · 10 ms per token (premium low-latency)</option>
         </select>
-        <div class="hint">Adds GPUs where memory bandwidth or compute limits the speed.</div>
+        <div class="hint">Per-token latency target. Adds GPUs where bandwidth or compute limits the speed.</div>
       </div>
       <div>
-        <label for="peak">Peak load factor <span class="muted">(optional)</span></label>
+        <label for="ttft" data-gl="ttft">Max time to first token <span class="muted">(optional)</span></label>
+        <select id="ttft">
+          <option value="0">No limit</option>
+          <option value="200">200 ms (instant feel)</option>
+          <option value="500">500 ms (interactive chat)</option>
+          <option value="1000">1 second</option>
+          <option value="2000">2 seconds (MLPerf server limit)</option>
+          <option value="5000">5 seconds (long documents)</option>
+        </select>
+        <div class="hint">How long a user waits before the answer starts. Includes queueing under load.</div>
+      </div>
+      <div>
+        <label data-gl="peak-factor" for="peak">Peak load factor <span class="muted">(optional)</span></label>
         <select id="peak">
           <option value="1">1.0× – plan for the users entered</option>
           <option value="1.25">1.25× – moderate peaks</option>
@@ -126,7 +139,7 @@
         <div class="hint" id="gpsHint">Range 0–1024 · default 2</div>
       </div>
       <div>
-        <label for="redund">Redundancy / high availability <span class="muted">(optional)</span></label>
+        <label data-gl="redundancy" for="redund">Redundancy / high availability <span class="muted">(optional)</span></label>
         <select id="redund">
           <option value="none">None (N)</option>
           <option value="n1">N+1 – one spare server</option>
@@ -146,6 +159,14 @@
           <option value="gpus">Fewest GPUs</option>
         </select>
         <div class="hint">Decides which GPU is recommended.</div>
+      </div>
+      <div>
+        <label for="calib" data-gl="calibration">Throughput model</label>
+        <select id="calib">
+          <option value="1">Calibrated to published benchmarks (recommended)</option>
+          <option value="0">Theoretical (datasheet efficiency only)</option>
+        </select>
+        <div class="hint">Calibration scales each GPU's compute efficiency to MLPerf results.</div>
       </div>
 
       <details class="box" id="costBox">
@@ -180,6 +201,110 @@
     </div>
   </section>
 
+  <!-- ======================= INFRASTRUCTURE DETAILS (optional) ======================= -->
+  <details class="card fold" id="infraCard">
+    <summary><h2>Infrastructure details <span class="muted" style="font-weight:400;font-size:13px">(optional: racks, cooling, network parts and drawings)</span></h2></summary>
+    <p class="sub">Defaults work for most plans. These settings shape the rack layout, network parts list and diagrams in the report. Leave them alone if you only need GPU counts.</p>
+    <div class="grid">
+      <div class="section-label">Facility</div>
+      <div>
+        <label for="rackU" data-gl="rack-unit">Rack height</label>
+        <select id="rackU"><option value="42">42U (standard)</option><option value="48">48U (tall)</option><option value="52">52U (extra tall)</option></select>
+      </div>
+      <div>
+        <label for="cooling" data-gl="liquid-cooling">Cooling</label>
+        <select id="cooling">
+          <option value="auto">Auto (by GPU: liquid where required)</option>
+          <option value="air">Air</option>
+          <option value="rdhx">Rear-door heat exchanger</option>
+          <option value="liquid">Direct liquid cooling</option>
+        </select>
+      </div>
+      <div>
+        <label for="capKW" data-gl="rack-power">Rack power limit</label>
+        <select id="capKW"><option value="0">Auto (by cooling: 25 / 50 / 140 kW)</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>80</option><option>100</option><option>140</option><option>200</option></select>
+        <div class="hint">kW per rack your facility can power and cool.</div>
+      </div>
+      <div>
+        <label for="rpr">Racks per row</label>
+        <select id="rpr"><option>6</option><option>8</option><option selected>10</option><option>12</option><option>16</option><option>20</option></select>
+      </div>
+      <div class="section-label">Network</div>
+      <div>
+        <label for="fabric" data-gl="gpu-fabric">GPU fabric (scale-out network)</label>
+        <select id="fabric">
+          <option value="auto">Auto: only when a model copy spans servers</option>
+          <option value="always">Always include</option>
+          <option value="never">Never include</option>
+        </select>
+      </div>
+      <div>
+        <label for="oversub" data-gl="oversubscription">Oversubscription</label>
+        <select id="oversub"><option value="1">1:1 non-blocking (default)</option><option value="2">2:1</option><option value="3">3:1</option></select>
+      </div>
+      <div>
+        <label for="linkGbps">Link speed per GPU</label>
+        <select id="linkGbps"><option value="0">Auto (by GPU type)</option><option>200</option><option>400</option><option>800</option><option>1600</option></select>
+      </div>
+      <div>
+        <label for="fabricType" data-gl="infiniband">Fabric technology</label>
+        <select id="fabricType"><option value="ib">InfiniBand</option><option value="eth">Ethernet (RoCE)</option></select>
+      </div>
+      <div class="section-label">Include in parts list and drawings</div>
+      <div class="checks" style="grid-column:1/-1">
+        <label><input type="checkbox" id="cFrontend" checked> Front-end network <span data-gl="front-end"></span></label>
+        <label><input type="checkbox" id="cMgmt" checked> Management network <span data-gl="management"></span></label>
+        <label><input type="checkbox" id="cOptics" checked> Optics, cables &amp; patch panels <span data-gl="transceiver"></span></label>
+        <label><input type="checkbox" id="cPdu" checked> Rack PDUs <span data-gl="pdu"></span></label>
+        <label><input type="checkbox" id="cBlank" checked> Blanking panels</label>
+      </div>
+    </div>
+  </details>
+
+  <!-- ======================= CUSTOM MODELS & GPUs ======================= -->
+  <details class="card fold" id="customCard">
+    <summary><h2>Custom models &amp; GPUs <span class="muted" style="font-weight:400;font-size:13px">(optional: add your own)</span></h2></summary>
+    <p class="sub">Add a model or GPU that isn't in the list. Start from an existing one and change the figures. Custom entries are saved in this browser, marked "user-supplied" in reports, and included when you export scenarios.</p>
+    <div class="two">
+      <div>
+        <h3 class="h3">Add a model</h3>
+        <div class="grid sm">
+          <div style="grid-column:1/-1"><label for="cmFrom">Start from</label><select id="cmFrom"></select></div>
+          <div style="grid-column:1/-1"><label for="cmName">Name</label><input type="text" id="cmName" placeholder="e.g. Our fine-tuned Llama 70B"></div>
+          <div><label for="cmTotal">Total params (B)</label><input type="number" id="cmTotal" min="0.1" step="0.1"></div>
+          <div><label for="cmActive">Active params (B)</label><input type="number" id="cmActive" min="0.1" step="0.1"></div>
+          <div><label for="cmKv">KV KiB / token @FP16</label><input type="number" id="cmKv" min="0" step="1"></div>
+          <div><label for="cmState">State MB / user</label><input type="number" id="cmState" min="0" step="1"></div>
+          <div style="grid-column:1/-1"><label class="inline"><input type="checkbox" id="cmOpen" checked> Weights available to self-host</label></div>
+        </div>
+        <div class="actions"><button class="ghost" id="cmAdd">Add model</button></div>
+      </div>
+      <div>
+        <h3 class="h3">Add a GPU</h3>
+        <div class="grid sm">
+          <div style="grid-column:1/-1"><label for="cgFrom">Start from</label><select id="cgFrom"></select></div>
+          <div style="grid-column:1/-1"><label for="cgName">Name</label><input type="text" id="cgName" placeholder="e.g. Next-gen accelerator"></div>
+          <div><label for="cgMem">Memory (GB)</label><input type="number" id="cgMem" min="1"></div>
+          <div><label for="cgBw">Bandwidth (GB/s)</label><input type="number" id="cgBw" min="1"></div>
+          <div><label for="cgFp16">FP16 TFLOPS (dense)</label><input type="number" id="cgFp16" min="1"></div>
+          <div><label for="cgFp8">FP8 TFLOPS (dense)</label><input type="number" id="cgFp8" min="1"></div>
+          <div><label for="cgFp4">FP4 TFLOPS (0 = none)</label><input type="number" id="cgFp4" min="0"></div>
+          <div><label for="cgTdp">Power per GPU (W)</label><input type="number" id="cgTdp" min="1"></div>
+          <div><label for="cgPlo">Price low ($)</label><input type="number" id="cgPlo" min="0" step="500"></div>
+          <div><label for="cgPhi">Price high ($)</label><input type="number" id="cgPhi" min="0" step="500"></div>
+          <div><label for="cgForm">Form factor</label><select id="cgForm"><option>PCIe</option><option>SXM</option><option>OAM</option><option>NVL72</option></select></div>
+          <div><label for="cgCool">Cooling</label><select id="cgCool"><option value="air">Air</option><option value="liquid">Liquid</option></select></div>
+        </div>
+        <div class="actions"><button class="ghost" id="cgAdd">Add GPU</button></div>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:14px"><table id="customTable"></table></div>
+    <div class="actions">
+      <button class="ghost sm" id="customExport">Export custom data (.json)</button>
+      <label class="ghost sm filebtn">Import (.json)<input type="file" id="customImport" accept=".json,application/json" style="display:none"></label>
+    </div>
+  </details>
+
   <!-- ======================= SCENARIOS ======================= -->
   <section class="card" id="scenarios">
     <h2>Saved scenarios</h2>
@@ -200,9 +325,12 @@
 </main>
 
 <div id="toast"></div>
-<footer><b>Pangolin GPU Planner</b> v2.1.0 · <a href="https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner" style="color:var(--accent2)">Source on GitHub</a> · These are planning estimates. Check them against vendor benchmarks, quotes and a pilot deployment before you buy hardware. Data last reviewed: November 2026.</footer>
+<footer><b>Pangolin GPU Planner</b> v3.0.0 · <a href="https://github.com/bobroberts2639/Pangolin-GPU-Capacity-Planner" style="color:var(--accent2)">Source on GitHub</a> · These are planning estimates. Check them against vendor benchmarks, quotes and a pilot deployment before you buy hardware. Data last reviewed: <span id="dataDate">December 2026</span>.</footer>
 
 <script src="js/data.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/diagrams.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -13,8 +13,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - run: pip install -r requirements.txt
-      - name: Engine regression tests
+      - name: Data file checks (fields, ids, ranges, sources, benchmarks)
+        run: python scripts/data_tool.py validate
+      - name: Engine regression tests + JS/Python parity
         run: pytest -q tests
       - name: Notebook runs end to end
         run: jupyter nbconvert --to notebook --execute notebooks/pangolin_gpu_planner.ipynb --output /tmp/executed.ipynb
@@ -30,4 +35,4 @@ jobs:
         with:
           node-version: "20"
       - name: JavaScript syntax check
-        run: node --check js/app.js && node --check sw.js && node --check js/data.js
+        run: for f in js/*.js sw.js; do node --check "$f"; done

@@ -1,0 +1,23 @@
+name: Monthly data check
+
+# Validates js/data.js and lists entries whose "checked" date is more than 6 months old.
+# It never changes data: updates arrive as pull requests for a person to review.
+on:
+  schedule:
+    - cron: "17 6 2 * *"   # 06:17 UTC on the 2nd of each month
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate data
+        run: python scripts/data_tool.py validate
+      - name: Entries due for review
+        run: |
+          python scripts/data_tool.py stale --months 6 | tee stale.txt
+          { echo "## Data review"; echo; echo '```'; cat stale.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
