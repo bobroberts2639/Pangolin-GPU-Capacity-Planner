@@ -53,14 +53,14 @@ Pick a **model**, **precision** and **workload** (input/output tokens, concurren
 - runs **entirely in the browser**: no server, no sign-up and no data leaves the device. It also works **offline** once installed.
 
 **Coverage:**
-- **29 models:** Llama (incl. 3.1-70B/405B and the MLPerf reference Llama-2-70B), Mistral, Qwen, Kimi, GLM, DeepSeek (incl. R1), plus estimated sizes for closed GPT, Gemini, Claude, Grok and Muse models.
-- **22 GPUs:**
+- **32 models:** Llama (incl. 3.1-70B/405B and the MLPerf reference Llama-2-70B), Mistral, Qwen, Kimi, GLM, DeepSeek (incl. R1), Muse Spark Open, Inkling 2 Small, Amazon Ergo, plus estimated sizes for closed GPT, Gemini, Claude, Grok and Muse models.
+- **24 GPUs:**
   - NVIDIA Ampere: A10, A30, A40, A100
   - NVIDIA Ada: L4, L40, L40S
   - NVIDIA Hopper: H100 (SXM, PCIe, NVL), H200 (SXM, NVL), H800
   - NVIDIA Blackwell: B100, B200, B300, GB200 NVL72, GB300 NVL72
-  - NVIDIA Rubin (preliminary)
-  - AMD: MI300X, MI325X, MI355X
+  - NVIDIA Rubin: VR NVL72, HGX NVL8 (preliminary)
+  - AMD: MI300X, MI325X, MI350P, MI355X
 
 ## Quick start
 

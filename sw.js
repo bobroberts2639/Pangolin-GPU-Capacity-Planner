@@ -1,6 +1,6 @@
 /* Pangolin GPU Planner – service worker (offline support for the installed PWA).
  * Bump CACHE when you change any cached file so clients pick up the new version. */
-const CACHE = "pangolin-gpu-planner-v3.0.0";
+const CACHE = "pangolin-gpu-planner-v3.0.1";
 const ASSETS = [
   "./", "./index.html", "./css/styles.css", "./js/data.js", "./js/glossary.js", "./js/engine.js", "./js/diagrams.js", "./js/app.js", "./manifest.webmanifest",
   "./icons/favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"

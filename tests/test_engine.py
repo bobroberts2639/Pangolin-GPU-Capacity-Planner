@@ -23,13 +23,13 @@ CASES = {
     "kimi_fp4_b300_n1": (dict(model="kimi-k31", prec="FP4", users=1000, gpu="b300", gps=8, tps=20, redund="n1", peak=1.5),
                          "mi355x", 16, 24, 3, 58.24, "Memory capacity", 1),
     "qwen_mi355x_p20": (dict(model="qwen38-27b", prec="FP8", users=5000, gpu="mi355x", gps=8, tps=30, redund="p20"),
-                        "rubin", 6, 12, 2, 38.09, "Compute (TFLOPS)", 1),
+                        "rubin", 5, 11, 2, 38.09, "Compute (TFLOPS)", 1),
     "deepseek_rubin_2n": (dict(model="deepseek-v41", prec="FP8", users=10000, gpu="rubin", gps=72, tps=50, redund="2n"),
-                          "rubin", 24, 24, 1, 84.023, "Compute (TFLOPS)", 1),
+                          "rubin", 16, 16, 1, 56.579, "Compute (TFLOPS)", 1),
     "llama_l4_fast": (dict(model="llama31-8b", users=100, gpu="l4", gps=2, tps=100),
                       "h100nvl", 2, 32, 16, 12.48, "Memory bandwidth (token speed)", 2),
     "l405b_h100_ttft": (dict(model="llama31-405b", prec="FP16", users=2500, gpu="h100", gps=8, tps=30, ttft=1000, redund="n1", util=90),
-                        "rubin", 80, 256, 32, 474.89, "Compute (TFLOPS)", 17),
+                        "rubin", 72, 256, 32, 474.89, "Compute (TFLOPS)", 17),
 }
 
 
@@ -48,7 +48,7 @@ def test_reference_cases(name):
 
 def test_data_file_is_valid():
     assert data_tool.validate(pp.DATA) == []
-    assert len(pp.DATA["models"]) == 29 and len(pp.DATA["gpus"]) == 22 and len(pp.DATA["benchmarks"]) >= 8
+    assert len(pp.DATA["models"]) == 32 and len(pp.DATA["gpus"]) == 24 and len(pp.DATA["benchmarks"]) >= 11
 
 
 def test_glossary_terms_used_in_app_exist():

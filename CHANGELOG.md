@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](https://semver.org/).
 
+## [3.0.1] – 2026-12-03
+### Data (monthly review, December 2026)
+- **New models:** Muse Spark Open (Meta, 816B / 42B active, KV 248 KiB/token), Inkling 2 Small (Thinking Machines, 594B / 17B active, KV 32 KiB/token + ≈168 MB sliding-window cache per user), Amazon Ergo (1.1T / 55B active; KV size is a placeholder estimate until the attention layout is checked).
+- **New GPUs:** NVIDIA Rubin HGX NVL8 (preliminary, 2U liquid-cooled 8-GPU node) and AMD Instinct MI350P (PCIe, 144 GB HBM3E, 600 W).
+- **Spec correction:** Rubin (VR NVL72) power per GPU 1.8 kW → 2.3 kW (vendor HGX Rubin guides); still preliminary.
+- **Benchmarks:** 3 MLPerf Inference v6.1 Llama-2-70B offline results (GB300 NVL72, MI355X, MI350P).
+- `checked` dates refreshed for entries re-confirmed this month.
+### Changed
+- **Reference test values changed** because of the new GB300 benchmark: the GB300 calibration factor rose from 0.488 to 0.539, and Rubin and B300 borrow the GB300 factor. Rubin therefore needs fewer GPUs in three reference cases (qwen_mi355x_p20: best 6 → 5 GPUs, selected 12 → 11; deepseek_rubin_2n: 24 → 16 GPUs, 84.0 → 56.6 kW; l405b_h100_ttft: best 80 → 72 GPUs). Model/GPU counts in the data test updated (32 models, 24 GPUs, ≥ 11 benchmarks).
+
 ## [3.0.0] – 2026-12-01
 ### Added
 - **Benchmark calibration:** throughput is calibrated per GPU against 8 published MLPerf Inference results (measured ÷ modelled, clamped 0.35–1.5; same-family reference or median for GPUs without results). Reports show the data, ratios and sources. "Theoretical" option to switch it off.
