@@ -34,6 +34,7 @@
 - [Deploying to GitHub Pages](#deploying-to-github-pages)
 - [Development & tests](#development--tests)
 - [Limitations](#limitations)
+- [Roadmap & future improvements](#roadmap--future-improvements)
 - [License](#license)
 
 ## What it does
@@ -268,6 +269,18 @@ If you change the engine in `js/engine.js`, make the same change in `python/pang
 - Throughput is an analytical estimate, calibrated against a small set of public benchmarks. Real numbers depend on the serving engine (vLLM, SGLang, TensorRT-LLM), kernels, batching policy and network fabric.
 - Rack, network and floor figures are planning counts from typical systems, not a design. Drawings are marked "not for construction"; engage your facility and network teams before ordering.
 - Rubin figures are preliminary, and the B300 FP4 figure varies by source (13.5–15 PFLOPS dense).
+
+## Roadmap & future improvements
+
+Planned work and items for evaluation are kept in [ROADMAP.md](ROADMAP.md). Reminders for upcoming versions:
+
+- **Redundancy and resiliency, going forward:** every new feature is checked for how it handles failure. To evaluate next: failure domains across racks, A/B power, cooling and network spares, a spares pool, multi-site plans and a resiliency summary in each report.
+- **v3.1:** extra network diagrams, rear rack view, draw.io export, more benchmarks.
+- **v3.2:** Nautobot integration (export a plan to populate a new or existing Nautobot database).
+- **v3.3:** NetBox integration (export a plan to populate a new or existing NetBox database).
+- **v3.4:** a light **build tier** selector (Lean → Premium) with an optional budget cap, and a subtle colour refresh (orange or purple accent in place of green).
+
+Suggestions are welcome as GitHub issues.
 
 ## License
 

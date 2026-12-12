@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Roadmap
+- Added v3.2 Nautobot integration.
+- Added v3.3 NetBox integration.
+- Added v3.4 build tier selector (light budget view) and a subtle colour refresh.
+- Added "Going forward: redundancy and resiliency" as a standing principle with items to evaluate.
+
 ## [3.0.1] – 2026-12-03
 ### Data (monthly review, December 2026)
 - **New models:** Muse Spark Open (Meta, 816B / 42B active, KV 248 KiB/token), Inkling 2 Small (Thinking Machines, 594B / 17B active, KV 32 KiB/token + ≈168 MB sliding-window cache per user), Amazon Ergo (1.1T / 55B active; KV size is a placeholder estimate until the attention layout is checked).

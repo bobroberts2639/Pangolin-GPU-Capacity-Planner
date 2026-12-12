@@ -11,6 +11,9 @@ Thanks for helping improve the Pangolin GPU Planner.
 ## Changing the estimation engine
 The engine exists twice: `js/engine.js` (`estimate`, `costEst`, `computeAll`, `calibrationFactors`) and `python/pangolin_planner.py`. Change both in the same pull request. `tests/test_parity.py` runs both on random scenarios (Node.js required) and fails on any difference. Update the reference tests if results change on purpose.
 
+## Redundancy and resiliency
+For any new feature, say in the pull request how it handles failure: what happens when a server, rack, switch, power feed or cooling unit is lost, and whether the user can choose the level of redundancy. See "Going forward" in [ROADMAP.md](ROADMAP.md).
+
 ## Benchmarks
 Add published results to `benchmarks` in `js/data.js`: output tokens/s **per GPU**, offline scenario, with the input/output lengths used, a source URL and date. Prefer MLPerf Inference Closed results or reproducible open benchmarks.
 
