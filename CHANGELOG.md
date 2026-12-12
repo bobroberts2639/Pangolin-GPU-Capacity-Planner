@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Roadmap
+- Added v3.2 Nautobot integration.
+- Added v3.3 NetBox integration.
+- Added v3.4 build tier selector (light budget view) and a subtle colour refresh.
+- Added "Going forward: redundancy and resiliency" as a standing principle with items to evaluate.
+
 ## [3.0.0] – 2026-12-01
 ### Added
 - **Benchmark calibration:** throughput is calibrated per GPU against 8 published MLPerf Inference results (measured ÷ modelled, clamped 0.35–1.5; same-family reference or median for GPUs without results). Reports show the data, ratios and sources. "Theoretical" option to switch it off.
