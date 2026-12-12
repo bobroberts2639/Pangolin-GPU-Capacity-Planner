@@ -31,7 +31,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Iterable
 
-__version__ = "3.0.0"
+__version__ = "3.0.1"
 
 INF = float("inf")
 NAN = float("nan")
